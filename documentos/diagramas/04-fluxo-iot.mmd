@@ -1,0 +1,43 @@
+sequenceDiagram
+    autonumber
+
+    actor Collar as Coleira Inteligente
+    participant API as IotController
+    participant Service as IotProcessingService
+    participant DeviceRepo as DeviceRepository
+    participant SensorRepo as SensorDataRepository
+    participant AlertRepo as AlertRepository
+    participant Cache as Cache
+    participant DB as Oracle SQL
+
+    Collar->>API: POST /api/iot/data
+    API->>Service: process(IotDataRequest)
+
+    Service->>DeviceRepo: findByDeviceId(deviceId)
+    DeviceRepo->>DB: SELECT devices
+    DB-->>DeviceRepo: Device
+    DeviceRepo-->>Service: Device encontrado
+
+    Service->>Service: Verificar device ativo
+    Service->>Service: Verificar vinculo com pet
+    Service->>Service: Calcular status NORMAL / ALERTA / CRITICO
+
+    Service->>SensorRepo: save(sensorData)
+    SensorRepo->>DB: INSERT sensor_data
+    DB-->>SensorRepo: Leitura persistida
+
+    Service->>DeviceRepo: save(device com battery e last_seen)
+    DeviceRepo->>DB: UPDATE devices
+    DB-->>DeviceRepo: Device atualizado
+
+    alt Status ALERTA ou CRITICO
+        Service->>AlertRepo: saveAll(alertas)
+        AlertRepo->>DB: INSERT alerts
+        DB-->>AlertRepo: Alertas persistidos
+    else Status NORMAL
+        Service->>Service: Nao gerar alerta
+    end
+
+    Service->>Cache: Evict caches de pets e monitoramento
+    Service-->>API: IotDataResponse
+    API-->>Collar: 201 Created

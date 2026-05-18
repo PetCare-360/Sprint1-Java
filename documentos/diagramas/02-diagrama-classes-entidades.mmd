@@ -1,0 +1,96 @@
+classDiagram
+    direction LR
+
+    class AppUser {
+        +Long id
+        +String name
+        +String email
+        +String passwordHash
+        +OffsetDateTime createdAt
+        +List~Pet~ pets
+        +prePersist()
+    }
+
+    class Pet {
+        +Long id
+        +String name
+        +Integer age
+        +BigDecimal weight
+        +String breed
+        +String deviceId
+        +OffsetDateTime createdAt
+        +Device device
+        +List~Alert~ alerts
+        +update(name, age, weight, breed, deviceId)
+    }
+
+    class Device {
+        +Long id
+        +String deviceId
+        +DeviceStatusEnum status
+        +Integer battery
+        +OffsetDateTime lastSeen
+        +List~SensorData~ sensorData
+        +updateTelemetry(battery, lastSeen)
+        +isActive() boolean
+    }
+
+    class SensorData {
+        +Long id
+        +OffsetDateTime timestamp
+        +BigDecimal temperature
+        +Integer heartRate
+        +Integer activityLevel
+        +BigDecimal latitude
+        +BigDecimal longitude
+        +Integer battery
+        +MonitoringStatusEnum status
+    }
+
+    class Alert {
+        +Long id
+        +AlertTypeEnum type
+        +String message
+        +AlertLevelEnum level
+        +OffsetDateTime createdAt
+        +prePersist()
+    }
+
+    class DeviceStatusEnum {
+        <<enumeration>>
+        ACTIVE
+        INACTIVE
+        MAINTENANCE
+    }
+
+    class MonitoringStatusEnum {
+        <<enumeration>>
+        NORMAL
+        ALERTA
+        CRITICO
+    }
+
+    class AlertTypeEnum {
+        <<enumeration>>
+        HIGH_TEMPERATURE
+        HIGH_HEART_RATE
+        LOW_ACTIVITY
+        LOW_BATTERY
+    }
+
+    class AlertLevelEnum {
+        <<enumeration>>
+        INFO
+        ALERTA
+        CRITICO
+    }
+
+    AppUser "1" --> "0..*" Pet : possui
+    Pet "1" --> "1" Device : utiliza
+    Device "1" --> "0..*" SensorData : registra
+    Pet "1" --> "0..*" Alert : recebe
+
+    Device --> DeviceStatusEnum : status
+    SensorData --> MonitoringStatusEnum : status
+    Alert --> AlertTypeEnum : type
+    Alert --> AlertLevelEnum : level
