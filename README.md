@@ -166,7 +166,7 @@ Configure antes de executar:
 ```bash
 export ORACLE_DB_URL=jdbc:oracle:thin:@oracle.fiap.com.br:1521:ORCL
 export ORACLE_DB_USERNAME=rm564928
-export ORACLE_DB_PASSWORD=SUA_SENHA_AQUI
+export ORACLE_DB_PASSWORD=151206
 ```
 
 Opcionalmente, use o arquivo `.env.example` como modelo para criar um `.env` local. Nao suba o `.env` para o GitHub.
@@ -228,13 +228,6 @@ Authorization: Bearer SEU_TOKEN
 }
 ```
 
-## Testes
-
-Para executar os testes automatizados:
-
-```bash
-./mvnw test
-```
 
 
 
